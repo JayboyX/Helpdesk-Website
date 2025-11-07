@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uncappify Monitor</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      color: #222;
+      margin: 0;
+      padding: 20px;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #4b003b;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      margin: 20px 0;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 15px 25px;
+      margin: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      flex: 1;
+      min-width: 220px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+      margin-top: 20px;
+    }
+    th, td {
+      border-bottom: 1px solid #eee;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #4b003b;
+      color: white;
+    }
+    tr.paid {
+      background: #e2ffe2;
+    }
+    tr.unpaid {
+      background: #ffe2e2;
+    }
+    button {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      color: white;
+    }
+    .paid-btn { background: #28a745; }
+    .unpaid-btn { background: #dc3545; }
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      color: gray;
+    }
+  </style>
+</head>
+<body>
+  <h1>💻 Uncappify Monitor</h1>
+  <h2>Customer and Invoice Management System</h2>
+
+  <div class="stats">
+    <div class="card"><strong>Total Customers:</strong> <span id="totalCustomers">0</span></div>
+    <div class="card"><strong>Total Paid:</strong> <span id="totalPaid">0</span></div>
+    <div class="card"><strong>Total Unpaid:</strong> <span id="totalUnpaid">0</span></div>
+    <div class="card"><strong>Revenue (R):</strong> <span id="totalRevenue">0</span></div>
+    <div class="card"><strong>Commission (R):</strong> <span id="totalCommission">0</span></div>
+  </div>
+
+  <table id="customerTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Customer</th>
+        <th>Package</th>
+        <th>Price (R)</th>
+        <th>Commission (R)</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="footer">
+    <p>© 2025 Uncappify | Balance auto-calculates in real time</p>
+  </div>
+
+  <script>
+    const customers = [
+      { id: "UC1", name: "KGOTHATSO", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC2", name: "GRACAO", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC3", name: "OBAKENG", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC4", name: "DIDA", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC5", name: "MOMO", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC6", name: "MAFORA", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC7", name: "SBARAGADIKG", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC8", name: "KAMOGELO", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC9", name: "NICKY", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC10", name: "IDT 1", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC11", name: "FREDDY S", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC12", name: "IDT 2", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC13", name: "HUMA", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC14", name: "KENNETH", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC15", name: "MAMA NEO", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC16", name: "S Mosoma", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UC17", name: "Keletso Moerane", package: "Uncappify T Basic", price: 400, commission: 100, paid: false },
+      { id: "UCM1", name: "DUUZRA", package: "Uncappify M Basic 5G", price: 450, commission: 150, paid: false },
+      { id: "UCM2", name: "LESIRE", package: "Uncappify M Basic 5G", price: 450, commission: 150, paid: false },
+      { id: "UCT1", name: "TSHEGO", package: "Uncappify T Special", price: 400, commission: 175, paid: false },
+      { id: "UCT2", name: "MODIEGI", package: "Uncappify T Special", price: 400, commission: 175, paid: false },
+      { id: "UCT3", name: "PHASHA", package: "Uncappify T Special", price: 400, commission: 175, paid: false },
+      { id: "UCT4", name: "PORTIA", package: "Uncappify T Special", price: 400, commission: 175, paid: false },
+      { id: "UCV1", name: "SAMMY", package: "Uncappify V Plus 5G", price: 600, commission: 150, paid: false },
+      { id: "UCV2", name: "KEVIN", package: "Uncappify V Plus 5G", price: 600, commission: 150, paid: false },
+      { id: "UCV3", name: "MALEBO MOTSAI", package: "Uncappify V Plus 5G", price: 600, commission: 150, paid: false },
+      { id: "UCV4", name: "DUUZRA", package: "Uncappify V Plus 5G", price: 600, commission: 150, paid: false }
+    ];
+
+    const tableBody = document.querySelector("#customerTable tbody");
+    const totalCustomers = document.getElementById("totalCustomers");
+    const totalPaid = document.getElementById("totalPaid");
+    const totalUnpaid = document.getElementById("totalUnpaid");
+    const totalRevenue = document.getElementById("totalRevenue");
+    const totalCommission = document.getElementById("totalCommission");
+
+    function renderTable() {
+      tableBody.innerHTML = "";
+      let paidCount = 0, unpaidCount = 0, totalRev = 0, totalCom = 0;
+
+      customers.forEach((c, index) => {
+        const row = document.createElement("tr");
+        row.className = c.paid ? "paid" : "unpaid";
+
+        const toggleButton = document.createElement("button");
+        toggleButton.textContent = c.paid ? "Mark Unpaid" : "Mark Paid";
+        toggleButton.className = c.paid ? "unpaid-btn" : "paid-btn";
+        toggleButton.onclick = () => {
+          customers[index].paid = !customers[index].paid;
+          renderTable();
+        };
+
+        row.innerHTML = `
+          <td>${c.id}</td>
+          <td>${c.name}</td>
+          <td>${c.package}</td>
+          <td>${c.price}</td>
+          <td>${c.commission}</td>
+          <td>${c.paid ? "✅ Paid" : "❌ Unpaid"}</td>
+        `;
+        const td = document.createElement("td");
+        td.appendChild(toggleButton);
+        row.appendChild(td);
+        tableBody.appendChild(row);
+
+        if (c.paid) {
+          paidCount++;
+          totalRev += c.price;
+          totalCom += c.commission;
+        } else unpaidCount++;
+      });
+
+      totalCustomers.textContent = customers.length;
+      totalPaid.textContent = paidCount;
+      totalUnpaid.textContent = unpaidCount;
+      totalRevenue.textContent = totalRev.toFixed(2);
+      totalCommission.textContent = totalCom.toFixed(2);
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
